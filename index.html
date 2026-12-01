@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkToQR — Free Custom QR Code Generator</title>
+  <meta name="description" content="Create custom QR codes in seconds at LinkToQR. Choose from 19 QR types including Website, WiFi, vCard, Menu, WhatsApp, PDF, and Event with custom colors, frames, and logos." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://linktoqr.dpdns.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://linktoqr.dpdns.org/" />
+  <meta property="og:title" content="LinkToQR — Free Custom QR Code Generator" />
+  <meta property="og:description" content="Create and customize QR codes for websites, WiFi, vCards, menus, WhatsApp, and more. Download crisp PNG or SVG files instantly." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LinkToQR — Free Custom QR Code Generator" />
+  <meta name="twitter:description" content="Create and customize QR codes for websites, WiFi, vCards, menus, WhatsApp, and more." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "LinkToQR",
+    "url": "https://linktoqr.dpdns.org/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "description": "Create custom QR codes for URLs, WiFi, vCards, menus, WhatsApp, PDFs, and events with custom colors, frames, and logos."
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .qr-canvas-wrap canvas, .qr-canvas-wrap svg {
+      max-width: 100%;
+      height: auto !important;
+      border-radius: 0.75rem;
+    }
+    .tab-active {
+      background-color: #ffffff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .type-card-active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/30">
+          <i data-lucide="qr-code" class="h-5 w-5"></i>
+        </div>
+        <span class="text-lg font-bold tracking-tight text-slate-900">LinkTo<span class="text-blue-600">QR</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+        <a href="#generator" class="transition hover:text-blue-600">Create QR</a>
+        <a href="#qr-types" class="transition hover:text-blue-600">QR Types</a>
+        <a href="#how-it-works" class="transition hover:text-blue-600">How It Works</a>
+        <a href="#articles" class="transition hover:text-blue-600">Guides</a>
+        <a href="#faq" class="transition hover:text-blue-600">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="open-saved-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+          <i data-lucide="folder-kanban" class="h-4 w-4 text-blue-600"></i>
+          <span>Saved</span>
+          <span id="saved-count-badge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-blue-100 px-1.5 text-xs font-bold text-blue-700">0</span>
+        </button>
+        <a href="#generator" class="hidden rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 sm:inline-flex">
+          Get Started
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Main Interactive Generator -->
+  <main id="top">
+    <section id="generator" class="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-slate-50 to-slate-50 pt-10 pb-14 sm:pt-14">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-100/90 px-3 py-1 text-xs font-semibold text-blue-700">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+            Instant Custom QR Builder
+          </span>
+          <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            Create a QR code in seconds
+          </h1>
+          <p class="mt-3 text-base text-slate-600 sm:text-lg">
+            Choose a QR code type, customize its colors, pattern, and logo, and download high-resolution PNG or SVG files.
+          </p>
+        </div>
+
+        <!-- Quick Type Pills -->
+        <div id="quick-type-pills" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
+
+        <!-- Studio Card -->
+        <div class="mt-6 grid grid-cols-1 gap-6 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xl shadow-slate-200/50 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
+          <!-- Left: Form & Customization -->
+          <div class="flex flex-col lg:col-span-7">
+            <!-- Selected Type Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-3">
+                <div id="active-type-icon-box" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                  <i data-lucide="globe" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <h2 id="active-type-title" class="text-lg font-bold text-slate-900">Website URL</h2>
+                  <p id="active-type-desc" class="text-xs text-slate-500">Link directly to any webpage, store, or landing page.</p>
+                </div>
+              </div>
+
+              <!-- Panel Tabs -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold text-slate-600">
+                <button type="button" data-panel="content" class="panel-tab tab-active rounded-lg px-3 py-1.5 transition">1. Content</button>
+                <button type="button" data-panel="design" class="panel-tab rounded-lg px-3 py-1.5 transition">2. Design</button>
+                <button type="button" data-panel="logo" class="panel-tab rounded-lg px-3 py-1.5 transition">3. Frame & Logo</button>
+              </div>
+            </div>
+
+            <!-- Panel 1: Content Inputs -->
+            <div id="panel-content" class="panel-body mt-5 space-y-4">
+              <div id="dynamic-form-fields" class="space-y-4"></div>
+            </div>
+
+            <!-- Panel 2: Design & Colors -->
+            <div id="panel-design" class="panel-body mt-5 hidden space-y-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Dot Pattern</label>
+                <div id="dot-style-grid" class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Corner Eyes</label>
+                <div id="corner-style-grid" class="mt-2 grid grid-cols-3 gap-2"></div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 p-3.5">
+                  <label for="fg-color" class="block text-xs font-semibold text-slate-700">QR Foreground Color</label>
+                  <div class="mt-2 flex items-center gap-2.5">
+                    <input id="fg-color" type="color" value="#0f172a" class="h-9 w-11 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5" />
+                    <input id="fg-hex" type="text" value="#0f172a" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-700" />
+                  </div>
+                  <div id="fg-swatches" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-3.5">
+                  <label for="bg-color" class="block text-xs font-semibold text-slate-700">Background Color</label>
+                  <div class="mt-2 flex items-center gap-2.5">
+                    <input id="bg-color" type="color" value="#ffffff" class="h-9 w-11 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5" />
+                    <input id="bg-hex" type="text" value="#ffffff" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-700" />
+                  </div>
+                  <div id="bg-swatches" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+                <div>
+                  <p class="text-sm font-semibold text-slate-800">Gradient Foreground</p>
+                  <p class="text-xs text-slate-500">Blend your primary color into a secondary accent.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <input id="gradient-color-2" type="color" value="#2563eb" class="h-8 w-10 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5" />
+                  <label class="relative inline-flex cursor-pointer items-center">
+                    <input id="gradient-toggle" type="checkbox" class="peer sr-only" />
+                    <div class="h-6 w-11 rounded-full bg-slate-300 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all peer-checked:bg-blue-600 peer-checked:after:translate-x-5"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Frame & Logo -->
+            <div id="panel-logo" class="panel-body mt-5 hidden space-y-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Frame Label</label>
+                <div id="frame-presets" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label for="frame-text" class="block text-xs font-medium text-slate-600">Custom Frame Text</label>
+                    <input id="frame-text" type="text" maxlength="24" placeholder="SCAN ME" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="frame-color" class="block text-xs font-medium text-slate-600">Frame Color</label>
+                    <div class="mt-1 flex items-center gap-2">
+                      <input id="frame-color" type="color" value="#2563eb" class="h-9 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5" />
+                      <span id="frame-color-label" class="font-mono text-xs text-slate-500">#2563eb</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Center Logo</label>
+                <div id="logo-presets" class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6"></div>
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                  <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50">
+                    <i data-lucide="upload" class="h-4 w-4 text-blue-600"></i>
+                    <span>Upload Custom Logo</span>
+                    <input id="logo-upload" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="match-type-logo-btn" type="button" class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+                    Auto-Match Type Logo
+                  </button>
+                  <button id="clear-logo-btn" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100">
+                    Remove Logo
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="ecc-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Error Correction Level</label>
+                <select id="ecc-select" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none">
+                  <option value="M">Medium (15% recovery)</option>
+                  <option value="Q" selected>Quartile (25% recovery — recommended with logo)</option>
+                  <option value="H">High (30% recovery — best for print)</option>
+                  <option value="L">Low (7% recovery — compact)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+              <button id="reset-design-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-800">
+                <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+                Reset Design
+              </button>
+              <button id="save-qr-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">
+                <i data-lucide="bookmark-plus" class="h-4 w-4"></i>
+                Save to My QR Codes
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Preview & Downloads -->
+          <div class="flex flex-col items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50/90 p-5 sm:p-6 lg:col-span-5">
+            <div class="flex w-full items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Preview</span>
+              <span id="preview-type-badge" class="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">Website</span>
+            </div>
+
+            <!-- Framed QR Container -->
+            <div class="my-6 flex flex-col items-center justify-center">
+              <div id="qr-frame-box" class="flex flex-col items-center rounded-2xl bg-white p-4 shadow-md transition-all">
+                <div id="qr-canvas-container" class="qr-canvas-wrap flex min-h-[220px] min-w-[220px] items-center justify-center"></div>
+                <div id="qr-frame-banner" class="mt-3 hidden w-full rounded-xl bg-blue-600 px-4 py-1.5 text-center text-xs font-extrabold uppercase tracking-widest text-white">
+                  SCAN ME
+                </div>
+              </div>
+              <p id="payload-preview" class="mt-3 max-w-[260px] truncate font-mono text-[11px] text-slate-400" title=""></p>
+            </div>
+
+            <!-- Download Controls -->
+            <div class="w-full space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="download-png-btn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700">
+                  <i data-lucide="download" class="h-4 w-4"></i>
+                  Download PNG
+                </button>
+                <button id="download-svg-btn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-100">
+                  <i data-lucide="file-code" class="h-4 w-4 text-blue-600"></i>
+                  Download SVG
+                </button>
+              </div>
+              <button id="copy-payload-btn" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                Copy Encoded Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Select a Type of QR Code Grid -->
+    <section id="qr-types" class="border-t border-slate-200/80 bg-white py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">19 Specialized Formats</span>
+            <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Select a type of QR code
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm text-slate-600">
+              Pick any format below to load its tailored fields in the generator above.
+            </p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input id="type-search-input" type="text" placeholder="Filter QR types..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-blue-500 focus:bg-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="all-types-grid" class="mt-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="border-t border-slate-200/80 bg-slate-50 py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Simple Workflow</span>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Generate a custom QR code in 3 steps
+          </h2>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">1</div>
+            <h3 class="mt-4 text-lg font-bold text-slate-900">Select your QR type</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              Choose from websites, WiFi credentials, vCards, restaurant menus, WhatsApp chats, events, and more.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">2</div>
+            <h3 class="mt-4 text-lg font-bold text-slate-900">Customize the design</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              Match your brand with custom dot patterns, corner shapes, gradients, scan-me frames, and center logos.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">3</div>
+            <h3 class="mt-4 text-lg font-bold text-slate-900">Download & share</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              Export crisp PNGs for social posts or scalable SVGs for posters, packaging, and business cards.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Selected Type Details & Visual Guide -->
+    <section id="type-details" class="border-t border-slate-200/80 bg-white py-12">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div id="type-detail-card" class="grid grid-cols-1 items-center gap-8 rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/40 p-6 sm:p-8 lg:grid-cols-12">
+          <div class="flex items-center gap-5 lg:col-span-7">
+            <div id="detail-type-visual" class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white shadow-md ring-1 ring-slate-200/70"></div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Selected QR Format</span>
+              <h3 id="detail-type-heading" class="mt-1 text-xl font-extrabold text-slate-900">Website QR Code</h3>
+              <p id="detail-type-summary" class="mt-1.5 text-sm leading-relaxed text-slate-600"></p>
+            </div>
+          </div>
+          <div id="detail-type-bullets" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:col-span-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Website & QR Code Articles / Guides -->
+    <section id="articles" class="border-t border-slate-200/80 bg-slate-50 py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Guides &amp; Resources</span>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Everything you need to know about QR codes
+          </h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Practical articles on choosing the right QR format, customizing logos and colors, and getting reliable scans in print and digital media.
+          </p>
+        </div>
+
+        <div id="articles-grid" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="border-t border-slate-200/80 bg-white py-16">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">FAQ</span>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Frequently Asked Questions
+          </h2>
+          <div class="mt-5 inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold text-slate-600">
+            <button type="button" data-faq-cat="basics" class="faq-cat-btn tab-active rounded-lg px-4 py-1.5 transition">Basics</button>
+            <button type="button" data-faq-cat="design" class="faq-cat-btn rounded-lg px-4 py-1.5 transition">Design & Print</button>
+            <button type="button" data-faq-cat="usage" class="faq-cat-btn rounded-lg px-4 py-1.5 transition">Usage</button>
+          </div>
+        </div>
+
+        <div id="faq-list" class="mt-8 space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-slate-900 py-12 text-slate-400">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div>
+        <div class="flex items-center gap-2 text-white">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
+            <i data-lucide="qr-code" class="h-4 w-4"></i>
+          </div>
+          <span class="text-base font-bold">LinkToQR</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-400">Custom QR code creation and styling in your browser.</p>
+      </div>
+      <div class="flex flex-wrap gap-6 text-xs font-medium">
+        <a href="#generator" class="hover:text-white">Create QR Code</a>
+        <a href="#qr-types" class="hover:text-white">QR Types</a>
+        <a href="#how-it-works" class="hover:text-white">How It Works</a>
+        <a href="#articles" class="hover:text-white">Guides</a>
+        <a href="#faq" class="hover:text-white">FAQ</a>
+      </div>
+      <p class="text-xs text-slate-500">&copy; 2026 LinkToQR (linktoqr.dpdns.org). All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Saved QR Codes Modal -->
+  <div id="saved-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Saved QR Codes</h3>
+          <p class="text-xs text-slate-500">Reload any saved design into the editor or download it again.</p>
+        </div>
+        <button id="close-saved-btn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="saved-list-body" class="flex-1 space-y-3 overflow-y-auto p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    const QR_TYPES = [
+      {
+        id: 'website',
+        name: 'Website',
+        short: 'Link to any website URL',
+        icon: 'globe',
+        quick: true,
+        fields: [
+          { key: 'url', label: 'Website URL', type: 'url', placeholder: 'https://example.com', default: 'https://example.com' }
+        ],
+        build: (v) => (v.url || 'https://example.com').trim()
+      },
+      {
+        id: 'wifi',
+        name: 'WiFi',
+        short: 'Connect to a Wi-Fi network',
+        icon: 'wifi',
+        quick: true,
+        fields: [
+          { key: 'ssid', label: 'Network Name (SSID)', type: 'text', placeholder: 'MyHomeWiFi', default: 'Guest_WiFi' },
+          { key: 'password', label: 'Password', type: 'text', placeholder: 'Network password', default: 'Welcome2026' },
+          { key: 'encryption', label: 'Security', type: 'select', options: ['WPA', 'WEP', 'nopass'], default: 'WPA' }
+        ],
+        build: (v) => `WIFI:T:${v.encryption || 'WPA'};S:${v.ssid || ''};P:${v.password || ''};;`
+      },
+      {
+        id: 'vcard',
+        name: 'vCard',
+        short: 'Share a digital business card',
+        icon: 'contact',
+        quick: true,
+        fields: [
+          { key: 'name', label: 'Full Name', type: 'text', placeholder: 'Alex Rivera', default: 'Alex Rivera' },
+          { key: 'phone', label: 'Phone Number', type: 'tel', placeholder: '+1 555 234 5678', default: '+1 555 234 5678' },
+          { key: 'email', label: 'Email Address', type: 'email', placeholder: 'alex@company.com', default: 'alex@company.com' },
+          { key: 'org', label: 'Company / Role', type: 'text', placeholder: 'Operations Lead', default: 'Northstar Logistics' }
+        ],
+        build: (v) => `BEGIN:VCARD\nVERSION:3.0\nFN:${v.name || ''}\nORG:${v.org || ''}\nTEL:${v.phone || ''}\nEMAIL:${v.email || ''}\nEND:VCARD`
+      },
+      {
+        id: 'menu',
+        name: 'Menu',
+        short: 'Share a restaurant menu',
+        icon: 'utensils',
+        quick: true,
+        fields: [
+          { key: 'url', label: 'Menu Page or PDF URL', type: 'url', placeholder: 'https://bistro.example.com/menu', default: 'https://bistro.example.com/menu' }
+        ],
+        build: (v) => (v.url || 'https://bistro.example.com/menu').trim()
+      },
+      {
+        id: 'whatsapp',
+        name: 'WhatsApp',
+        short: 'Start a WhatsApp chat',
+        icon: 'message-circle',
+        quick: true,
+        fields: [
+          { key: 'phone', label: 'WhatsApp Number (with country code)', type: 'tel', placeholder: '919876543210', default: '919876543210' },
+          { key: 'message', label: 'Pre-filled Message', type: 'text', placeholder: 'Hello! I would like to inquire...', default: 'Hello! I have a question.' }
+        ],
+        build: (v) => `https://wa.me/${(v.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(v.message || '')}`
+      },
+      {
+        id: 'pdf',
+        name: 'PDF',
+        short: 'Link to a PDF document',
+        icon: 'file-text',
+        quick: true,
+        fields: [
+          { key: 'url', label: 'PDF Document URL', type: 'url', placeholder: 'https://example.com/brochure.pdf', default: 'https://example.com/brochure.pdf' }
+        ],
+        build: (v) => (v.url || 'https://example.com/brochure.pdf').trim()
+      },
+      {
+        id: 'business',
+        name: 'Business',
+        short: 'Share business profile details',
+        icon: 'building-2',
+        fields: [
+          { key: 'url', label: 'Business Profile URL', type: 'url', placeholder: 'https://example.com/about', default: 'https://example.com/about' }
+        ],
+        build: (v) => (v.url || 'https://example.com/about').trim()
+      },
+      {
+        id: 'links',
+        name: 'List of Links',
+        short: 'Share multiple links on one page',
+        icon: 'list',
+        fields: [
+          { key: 'url', label: 'Link Hub URL', type: 'url', placeholder: 'https://linktr.ee/yourname', default: 'https://example.com/links' }
+        ],
+        build: (v) => (v.url || 'https://example.com/links').trim()
+      },
+      {
+        id: 'video',
+        name: 'Video',
+        short: 'Link to a video',
+        icon: 'video',
+        fields: [
+          { key: 'url', label: 'Video URL', type: 'url', placeholder: 'https://youtube.com/watch?v=...', default: 'https://example.com/video' }
+        ],
+        build: (v) => (v.url || 'https://example.com/video').trim()
+      },
+      {
+        id: 'images',
+        name: 'Images',
+        short: 'Share an image gallery',
+        icon: 'image',
+        fields: [
+          { key: 'url', label: 'Gallery URL', type: 'url', placeholder: 'https://example.com/gallery', default: 'https://example.com/gallery' }
+        ],
+        build: (v) => (v.url || 'https://example.com/gallery').trim()
+      },
+      {
+        id: 'facebook',
+        name: 'Facebook',
+        short: 'Share your Facebook page',
+        icon: 'share-2',
+        fields: [
+          { key: 'url', label: 'Facebook Page URL', type: 'url', placeholder: 'https://facebook.com/yourpage', default: 'https://facebook.com/yourpage' }
+        ],
+        build: (v) => (v.url || 'https://facebook.com/yourpage').trim()
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram',
+        short: 'Share your Instagram profile',
+        icon: 'camera',
+        fields: [
+          { key: 'handle', label: 'Instagram Username', type: 'text', placeholder: '@yourhandle', default: 'yourhandle' }
+        ],
+        build: (v) => `https://instagram.com/${(v.handle || 'yourhandle').replace(/^@/, '')}`
+      },
+      {
+        id: 'social',
+        name: 'Social Media',
+        short: 'Share all social channels',
+        icon: 'users',
+        fields: [
+          { key: 'url', label: 'Social Profile URL', type: 'url', placeholder: 'https://example.com/social', default: 'https://example.com/social' }
+        ],
+        build: (v) => (v.url || 'https://example.com/social').trim()
+      },
+      {
+        id: 'mp3',
+        name: 'MP3',
+        short: 'Share an audio track or podcast',
+        icon: 'music',
+        fields: [
+          { key: 'url', label: 'Audio / Podcast URL', type: 'url', placeholder: 'https://example.com/audio.mp3', default: 'https://example.com/audio.mp3' }
+        ],
+        build: (v) => (v.url || 'https://example.com/audio.mp3').trim()
+      },
+      {
+        id: 'apps',
+        name: 'Apps',
+        short: 'Redirect to an app store',
+        icon: 'smartphone',
+        fields: [
+          { key: 'url', label: 'App Store / Play Store URL', type: 'url', placeholder: 'https://play.google.com/store/apps/...', default: 'https://example.com/app' }
+        ],
+        build: (v) => (v.url || 'https://example.com/app').trim()
+      },
+      {
+        id: 'coupon',
+        name: 'Coupon',
+        short: 'Share a promo or discount',
+        icon: 'ticket',
+        fields: [
+          { key: 'url', label: 'Promo Landing URL', type: 'url', placeholder: 'https://example.com/promo20', default: 'https://example.com/promo20' }
+        ],
+        build: (v) => (v.url || 'https://example.com/promo20').trim()
+      },
+      {
+        id: 'event',
+        name: 'Event',
+        short: 'Promote an upcoming event',
+        icon: 'calendar',
+        fields: [
+          { key: 'title', label: 'Event Title', type: 'text', placeholder: 'Product Launch', default: 'Annual Meetup' },
+          { key: 'location', label: 'Location', type: 'text', placeholder: 'Main Hall', default: 'City Convention Center' },
+          { key: 'date', label: 'Event Date', type: 'date', default: '2026-12-15' }
+        ],
+        build: (v) => {
+          const d = (v.date || '2026-12-15').replace(/-/g, '');
+          return `BEGIN:VEVENT\nSUMMARY:${v.title || 'Event'}\nLOCATION:${v.location || ''}\nDTSTART:${d}T100000\nEND:VEVENT`;
+        }
+      },
+      {
+        id: 'email',
+        name: 'Email',
+        short: 'Pre-fill an email message',
+        icon: 'mail',
+        fields: [
+          { key: 'to', label: 'Recipient Email', type: 'email', placeholder: 'hello@example.com', default: 'hello@example.com' },
+          { key: 'subject', label: 'Subject', type: 'text', placeholder: 'Quick question', default: 'Inquiry' },
+          { key: 'body', label: 'Message Body', type: 'text', placeholder: 'Hi there...', default: 'Hi, I scanned your QR code.' }
+        ],
+        build: (v) => `mailto:${v.to || ''}?subject=${encodeURIComponent(v.subject || '')}&body=${encodeURIComponent(v.body || '')}`
+      },
+      {
+        id: 'sms',
+        name: 'SMS',
+        short: 'Send a pre-filled text message',
+        icon: 'message-square',
+        fields: [
+          { key: 'phone', label: 'Phone Number', type: 'tel', placeholder: '+1 555 0199', default: '+1 555 0199' },
+          { key: 'message', label: 'Text Message', type: 'text', placeholder: 'JOIN', default: 'Hello!' }
+        ],
+        build: (v) => `smsto:${v.phone || ''}:${v.message || ''}`
+      }
+    ];
+
+    const DOT_STYLES = [
+      { id: 'square', label: 'Square' },
+      { id: 'rounded', label: 'Rounded' },
+      { id: 'dots', label: 'Dots' },
+      { id: 'classy', label: 'Classy' },
+      { id: 'classy-rounded', label: 'Soft' },
+      { id: 'extra-rounded', label: 'Fluid' }
+    ];
+
+    const CORNER_STYLES = [
+      { id: 'square', label: 'Square' },
+      { id: 'dot', label: 'Circle' },
+      { id: 'extra-rounded', label: 'Rounded' }
+    ];
+
+    const FG_SWATCHES = ['#0f172a', '#2563eb', '#059669', '#dc2626', '#7c3aed', '#ea580c'];
+    const BG_SWATCHES = ['#ffffff', '#f8fafc', '#eff6ff', '#fef3c7', '#ecfdf5'];
+
+    const FRAME_PRESETS = [
+      { id: 'none', label: 'No Frame', text: '' },
+      { id: 'scan', label: 'SCAN ME', text: 'SCAN ME' },
+      { id: 'menu', label: 'VIEW MENU', text: 'VIEW MENU' },
+      { id: 'wifi', label: 'FREE WI-FI', text: 'FREE WI-FI' }
+    ];
+
+    const LOGO_PRESETS = [
+      { id: 'none', label: 'None', svg: '' },
+      { id: 'link', label: 'Link', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2563eb"/><path d="M27 37a7 7 0 0 0 10 0l6-6a7 7 0 0 0-10-10l-2 2m-2 10l-2 2a7 7 0 0 1-10-10l6-6a7 7 0 0 1 10 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
+      { id: 'wifi', label: 'WiFi', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#059669"/><path d="M16 27a22 22 0 0 1 32 0M22 34a14 14 0 0 1 20 0M28 41a6 6 0 0 1 8 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="47" r="2.5" fill="#fff"/></svg>' },
+      { id: 'shop', label: 'Store', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ea580c"/><path d="M20 26h24l-2 18H22l-2-18zm6 0v-3a6 6 0 0 1 12 0v3" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { id: 'star', label: 'Star', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#7c3aed"/><polygon points="32,16 37,26 48,28 40,36 42,47 32,42 22,47 24,36 16,28 27,26" fill="#fff"/></svg>' },
+      { id: 'heart', label: 'Heart', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#dc2626"/><path d="M32 46s-13-8.5-13-17a7.5 7.5 0 0 1 13-5 7.5 7.5 0 0 1 13 5c0 8.5-13 17-13 17z" fill="#fff"/></svg>' }
+    ];
+
+    const FAQ_DATA = {
+      basics: [
+        { q: 'What is a QR code generator?', a: 'A QR code generator converts links, WiFi credentials, contact cards, or text into a scannable 2D matrix barcode that any modern smartphone camera can read.' },
+        { q: 'What information can I store in a QR code?', a: 'You can encode website URLs, WiFi logins, vCard contact details, WhatsApp links, email drafts, SMS messages, calendar events, and more.' },
+        { q: 'Do I need technical skills to create one?', a: 'No. Pick a category, fill in the simple form fields, and customize colors or logos with one click.' }
+      ],
+      design: [
+        { q: 'Which download format should I choose—PNG or SVG?', a: 'Use PNG for websites, social posts, and quick sharing. Choose SVG when printing on posters, flyers, menus, or packaging because vector graphics scale cleanly to any size.' },
+        { q: 'Can I add my own logo in the center?', a: 'Yes. Open the Frame & Logo tab to pick a built-in icon or upload your own PNG/SVG logo. Higher error correction keeps the code scannable even with a center logo.' },
+        { q: 'What colors work best for scanning?', a: 'High contrast between a dark foreground and a light background scans fastest across all camera apps.' }
+      ],
+      usage: [
+        { q: 'How do I test my QR code before printing?', a: 'Point your phone camera at the live preview on the right to verify the encoded link or action opens as expected.' },
+        { q: 'Can I save and reuse my QR designs?', a: 'Click "Save to My QR Codes" to store your configuration in the Saved drawer so you can reload, tweak, or re-download it anytime during your session.' },
+        { q: 'What is the difference between static and dynamic QR codes?', a: 'Static QR codes encode your data directly into the pattern so they work forever without a server. Dynamic QR codes point to a short redirect URL that lets you edit the destination and view scan analytics later.' }
+      ]
+    };
+
+
+    const TYPE_COLORS = {
+      website: '#2563eb', wifi: '#059669', vcard: '#4f46e5', menu: '#d97706',
+      whatsapp: '#16a34a', pdf: '#dc2626', business: '#0f172a', links: '#7c3aed',
+      video: '#e11d48', images: '#0d9488', facebook: '#1d4ed8', instagram: '#db2777',
+      social: '#6366f1', mp3: '#9333ea', apps: '#0284c7', coupon: '#ea580c',
+      event: '#ca8a04', email: '#2563eb', sms: '#0891b2'
+    };
+
+    const TYPE_PATHS = {
+      website: '<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 32h26M32 19c4 4 4 22 0 26M32 19c-4 4-4 22 0 26" fill="none" stroke="#fff" stroke-width="2.6"/>',
+      wifi: '<path d="M17 27a21 21 0 0 1 30 0M22 33.5a14 14 0 0 1 20 0M27.5 40a6.5 6.5 0 0 1 9 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="46" r="2.6" fill="#fff"/>',
+      vcard: '<rect x="17" y="21" width="30" height="22" rx="4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="26" cy="30" r="3.2" fill="#fff"/><path d="M21 39c1.5-3 8.5-3 10 0M35 28h7M35 34h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+      menu: '<path d="M24 19v11a4 4 0 0 0 4 4v11M20 19v7m8-7v7M39 19v26m0-26c4 0 5 6 5 10h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+      whatsapp: '<path d="M32 18a14 14 0 0 0-12.1 21l-1.9 7 7.2-1.9A14 14 0 1 0 32 18z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M27 27c1 3 4 6 7 7l2-2 3 1.5-1 3c-5 0-11-6-11-11l3-1 1.5 3-1.5 1.5z" fill="#fff"/>',
+      pdf: '<path d="M22 18h14l8 8v20H22z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M36 18v8h8M26 34h12M26 40h8" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>',
+      business: '<path d="M20 46V20h14v26M34 28h10v18M17 46h30M25 26h4M25 32h4M25 38h4M38 34h2M38 40h2" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      links: '<path d="M21 24h22M21 32h22M21 40h16" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>',
+      video: '<rect x="17" y="21" width="30" height="22" rx="4" fill="none" stroke="#fff" stroke-width="3"/><polygon points="29,27 39,32 29,37" fill="#fff"/>',
+      images: '<rect x="18" y="20" width="28" height="24" rx="4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="26" cy="28" r="2.5" fill="#fff"/><path d="M19 40l8-8 6 6 4-4 8 6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      facebook: '<path d="M36 46V33h4.5l1-5H36v-3c0-1.5.5-2.5 2.6-2.5H42V18h-4.5c-4.5 0-7.5 2.7-7.5 7.2V28h-4v5h4v13z" fill="#fff"/>',
+      instagram: '<rect x="19" y="19" width="26" height="26" rx="7" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="6" fill="none" stroke="#fff" stroke-width="3"/><circle cx="39.5" cy="24.5" r="1.8" fill="#fff"/>',
+      social: '<circle cx="26" cy="27" r="4.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="39" cy="29" r="3.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M18 42c1-5 15-5 16 0M35 42c.8-3.5 9-3.5 10 0" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>',
+      mp3: '<path d="M27 40V23l15-3v17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23.5" cy="40.5" r="3.5" fill="#fff"/><circle cx="38.5" cy="37.5" r="3.5" fill="#fff"/>',
+      apps: '<rect x="23" y="17" width="18" height="30" rx="4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="41" r="1.8" fill="#fff"/>',
+      coupon: '<path d="M18 25h28v5a3 3 0 0 0 0 6v5H18v-5a3 3 0 0 0 0-6z" fill="none" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/><path d="M28 25v16" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 3"/>',
+      event: '<rect x="19" y="21" width="26" height="24" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 29h26M26 17v6M38 17v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+      email: '<rect x="18" y="22" width="28" height="20" rx="3.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M19 24l13 10 13-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+      sms: '<path d="M19 22h26v18H29l-7 5v-5h-3z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M25 30h14M25 35h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
+    };
+
+    function getTypeLogoSvg(typeId) {
+      const color = TYPE_COLORS[typeId] || '#2563eb';
+      const inner = TYPE_PATHS[typeId] || TYPE_PATHS.website;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${color}"/>${inner}</svg>`;
+    }
+
+    function getTypeLogoDataUrl(typeId) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(getTypeLogoSvg(typeId));
+    }
+
+    const TYPE_DETAILS = {
+      website: {
+        summary: 'Connect printed flyers, packaging, or storefront posters directly to your homepage, product page, or online store.',
+        bullets: ['Instant browser redirect', 'Great for flyers & packaging', 'Works on any smartphone']
+      },
+      wifi: {
+        summary: 'Let guests, customers, or office visitors join your Wi-Fi network with a single camera scan—no typing long passwords.',
+        bullets: ['Supports WPA/WEP/Open', 'Ideal for cafes & lobbies', 'Zero manual password entry']
+      },
+      vcard: {
+        summary: 'Turn any printed business card or badge into a one-tap digital contact card that saves straight to the scanner’s phone.',
+        bullets: ['Saves name, phone & email', 'Includes company/role', 'Perfect for networking']
+      },
+      menu: {
+        summary: 'Display your restaurant, cafe, or bar menu cleanly on mobile devices without reprinting paper menus every season.',
+        bullets: ['Touch-free table ordering', 'Easy to update anytime', 'Supports PDF or web menus']
+      },
+      whatsapp: {
+        summary: 'Open a direct WhatsApp chat with your business number and a pre-filled greeting so customers reach you in one tap.',
+        bullets: ['Pre-filled starter message', 'Great for support & orders', 'Works on mobile & desktop']
+      },
+      pdf: {
+        summary: 'Share brochures, user manuals, spec sheets, or event programs by linking a QR code directly to your hosted PDF.',
+        bullets: ['Instant document access', 'Reduces paper printing', 'Ideal for product manuals']
+      },
+      event: {
+        summary: 'Encode event title, venue, and date so attendees can add your launch, workshop, or meetup straight to their calendar.',
+        bullets: ['One-tap calendar save', 'Includes venue & time', 'Great for posters & invites']
+      },
+      email: {
+        summary: 'Pre-fill the recipient address, subject line, and message body so users can send inquiries or feedback effortlessly.',
+        bullets: ['Pre-filled subject & body', 'Reduces typos', 'Great for feedback cards']
+      },
+      sms: {
+        summary: 'Trigger a ready-to-send text message to your chosen phone number for quick opt-ins, bookings, or customer support.',
+        bullets: ['Works without internet', 'Pre-filled SMS text', 'Fast customer opt-in']
+      }
+    };
+
+    const ARTICLES_DATA = [
+      {
+        tag: 'Getting Started',
+        title: 'How to Choose the Right QR Code Type for Your Goal',
+        summary: 'Match your campaign to the right format—use Website or PDF codes for marketing materials, WiFi codes for guest access, vCards for networking, and WhatsApp or SMS codes for instant customer replies.',
+        readTime: '3 min read'
+      },
+      {
+        tag: 'Design & Branding',
+        title: 'Customizing Colors, Dot Patterns & Center Logos Safely',
+        summary: 'Branded QR codes stand out on packaging and menus. Keep strong contrast between foreground and background colors, and use Quartile (Q) or High (H) error correction whenever you place a logo in the center.',
+        readTime: '4 min read'
+      },
+      {
+        tag: 'Print & Testing',
+        title: 'PNG vs. SVG: Best Practices Before You Print',
+        summary: 'Export PNG files for web pages and social media, and choose SVG vector files for posters, banners, and business cards so edges stay razor-sharp at any print size. Always test-scan with a phone camera first.',
+        readTime: '3 min read'
+      }
+    ];
+
+    const state = {
+      activeTypeId: 'website',
+      formValues: {},
+      dotStyle: 'rounded',
+      cornerStyle: 'extra-rounded',
+      fgColor: '#0f172a',
+      bgColor: '#ffffff',
+      useGradient: false,
+      gradientColor2: '#2563eb',
+      frameText: '',
+      frameColor: '#2563eb',
+      autoTypeLogo: true,
+      logoDataUrl: getTypeLogoDataUrl('website'),
+      ecc: 'Q',
+      activePanel: 'content',
+      faqCat: 'basics',
+      savedCodes: []
+    };
+
+    // Initialize default form values for every type
+    QR_TYPES.forEach(t => {
+      state.formValues[t.id] = {};
+      t.fields.forEach(f => {
+        state.formValues[t.id][f.key] = f.default || '';
+      });
+    });
+
+    let qrCodeInstance = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function getActiveType() {
+      return QR_TYPES.find(t => t.id === state.activeTypeId) || QR_TYPES[0];
+    }
+
+    function getCurrentPayload() {
+      const type = getActiveType();
+      return type.build(state.formValues[type.id] || {});
+    }
+
+    function renderQuickPills() {
+      const wrap = document.getElementById('quick-type-pills');
+      const quickTypes = QR_TYPES.filter(t => t.quick);
+      wrap.innerHTML = quickTypes.map(t => {
+        const active = t.id === state.activeTypeId;
+        return `
+          <button type="button" data-select-type="${t.id}"
+            class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+              active
+                ? 'border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-600/25'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600'
+            }">
+            <i data-lucide="${t.icon}" class="h-3.5 w-3.5"></i>
+            <span>${t.name}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderAllTypesGrid(filter = '') {
+      const grid = document.getElementById('all-types-grid');
+      const q = filter.trim().toLowerCase();
+      const list = QR_TYPES.filter(t =>
+        !q || t.name.toLowerCase().includes(q) || t.short.toLowerCase().includes(q)
+      );
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">No QR code types match "${filter}".</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(t => {
+        const active = t.id === state.activeTypeId;
+        return `
+          <button type="button" data-select-type="${t.id}"
+            class="group flex items-start gap-3.5 rounded-2xl border p-4 text-left transition ${
+              active ? 'type-card-active' : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-md'
+            }">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+              active ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white'
+            }">
+              <i data-lucide="${t.icon}" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">${t.name}</h3>
+              <p class="mt-0.5 text-xs text-slate-500">${t.short}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderFormFields() {
+      const type = getActiveType();
+      document.getElementById('active-type-title').textContent = type.name;
+      document.getElementById('active-type-desc').textContent = type.short;
+      document.getElementById('preview-type-badge').textContent = type.name;
+      document.getElementById('active-type-icon-box').innerHTML = `<i data-lucide="${type.icon}" class="h-5 w-5"></i>`;
+
+      const container = document.getElementById('dynamic-form-fields');
+      const values = state.formValues[type.id];
+
+      container.innerHTML = type.fields.map(f => {
+        const val = values[f.key] ?? '';
+        if (f.type === 'select') {
+          return `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700">${f.label}</label>
+              <select data-field-key="${f.key}" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-500 focus:outline-none">
+                ${f.options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">${f.label}</label>
+            <input data-field-key="${f.key}" type="${f.type}" value="${String(val).replace(/"/g, '&quot;')}" placeholder="${f.placeholder || ''}"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none" />
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-field-key]').forEach(el => {
+        el.addEventListener('input', (e) => {
+          state.formValues[type.id][e.target.dataset.fieldKey] = e.target.value;
+          updateQR();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderDesignControls() {
+      const dotGrid = document.getElementById('dot-style-grid');
+      dotGrid.innerHTML = DOT_STYLES.map(s => `
+        <button type="button" data-dot-style="${s.id}"
+          class="rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+            state.dotStyle === s.id ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+          }">${s.label}</button>
+      `).join('');
+
+      const cornerGrid = document.getElementById('corner-style-grid');
+      cornerGrid.innerHTML = CORNER_STYLES.map(s => `
+        <button type="button" data-corner-style="${s.id}"
+          class="rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            state.cornerStyle === s.id ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+          }">${s.label}</button>
+      `).join('');
+
+      document.getElementById('fg-swatches').innerHTML = FG_SWATCHES.map(c => `
+        <button type="button" data-fg-swatch="${c}" style="background:${c}" class="h-6 w-6 rounded-full border border-slate-200 transition hover:scale-110" title="${c}"></button>
+      `).join('');
+
+      document.getElementById('bg-swatches').innerHTML = BG_SWATCHES.map(c => `
+        <button type="button" data-bg-swatch="${c}" style="background:${c}" class="h-6 w-6 rounded-full border border-slate-300 transition hover:scale-110" title="${c}"></button>
+      `).join('');
+
+      document.getElementById('frame-presets').innerHTML = FRAME_PRESETS.map(p => `
+        <button type="button" data-frame-preset="${p.text}"
+          class="rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            state.frameText === p.text ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+          }">${p.label}</button>
+      `).join('');
+
+      document.getElementById('logo-presets').innerHTML = LOGO_PRESETS.map(l => `
+        <button type="button" data-logo-preset="${l.id}"
+          class="flex flex-col items-center justify-center gap-1 rounded-xl border p-2 text-[11px] font-semibold transition ${
+            (l.id === 'none' && !state.logoDataUrl) ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+          }">
+          ${l.svg ? `<div class="h-6 w-6">${l.svg}</div>` : `<i data-lucide="ban" class="h-5 w-5 text-slate-400"></i>`}
+          <span>${l.label}</span>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+
+    // Self-contained QR Code Encoder (Versions 1-10, Byte mode, ECC L/M/Q/H)
+    const PureQR = (() => {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let v = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = v; EXP[i + 255] = v; LOG[v] = i;
+        v <<= 1; if (v & 256) v ^= 285;
+      }
+      const gfMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+      const rsGenPoly = (deg) => {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const nxt = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            nxt[j] ^= p[j];
+            nxt[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = nxt;
+        }
+        return p;
+      };
+      const rsEncode = (data, ecLen) => {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 1; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+        return res.slice(data.length);
+      };
+
+      // Version table: [totalCodewords, ecPerBlock, numBlocksGroup1, dataPerBlockGroup1, numBlocksGroup2, dataPerBlockGroup2]
+      // Indexed by version 1..10 for L, M, Q, H
+      const VERSIONS = {
+        L: [null, [26,7,1,19,0,0],[44,10,1,34,0,0],[70,15,1,55,0,0],[100,20,1,80,0,0],[134,26,1,108,0,0],[172,18,2,68,0,0],[196,20,2,78,0,0],[242,24,2,97,0,0],[292,30,2,116,0,0],[346,18,2,68,2,69]],
+        M: [null, [26,10,1,16,0,0],[44,16,1,28,0,0],[70,26,1,44,0,0],[100,18,2,32,0,0],[134,24,2,43,0,0],[172,16,4,27,0,0],[196,18,4,31,0,0],[242,22,2,38,2,39],[292,22,3,36,2,37],[346,26,4,43,1,44]],
+        Q: [null, [26,13,1,13,0,0],[44,22,1,22,0,0],[70,18,2,17,0,0],[100,26,2,24,0,0],[134,18,2,15,2,16],[172,24,4,19,0,0],[196,18,2,14,4,15],[242,22,4,18,2,19],[292,20,4,16,4,17],[346,24,6,19,2,20]],
+        H: [null, [26,17,1,9,0,0],[44,28,1,16,0,0],[70,22,2,13,0,0],[100,16,4,9,0,0],[134,22,2,11,2,12],[172,28,4,15,0,0],[196,26,4,13,1,14],[242,26,4,14,2,15],[292,24,4,12,4,13],[346,28,6,15,2,16]]
+      };
+      const ALIGN = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+      const FORMAT_BITS = {
+        L: [0x77c4,0x72f3,0x7daa,0x789d,0x662f,0x6318,0x6c41,0x6976],
+        M: [0x5412,0x5125,0x5e7c,0x5b4b,0x45f9,0x40ce,0x4f97,0x4aa0],
+        Q: [0x355f,0x3068,0x3f31,0x3a06,0x24b4,0x2183,0x2eda,0x2bed],
+        H: [0x1689,0x13be,0x1ce7,0x19d0,0x0762,0x0255,0x0d0c,0x083b]
+      };
+      const VER_BITS = [0,0,0,0,0,0,0,0x07c94,0x085bc,0x09a99,0x0a4d3];
+
+      function encode(text, ecc = 'Q') {
+        const bytes = new TextEncoder().encode(text);
+        const table = VERSIONS[ecc] || VERSIONS.Q;
+        let ver = 1;
+        for (; ver <= 10; ver++) {
+          const [, , b1, d1, b2, d2] = table[ver];
+          const cap = b1 * d1 + b2 * d2;
+          const hdrBytes = ver < 10 ? 2 : 3;
+          if (bytes.length + hdrBytes <= cap) break;
+        }
+        if (ver > 10) ver = 10;
+        const [total, ecLen, b1, d1, b2, d2] = table[ver];
+        const cap = b1 * d1 + b2 * d2;
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(4, 4); // Byte mode
+        pushBits(Math.min(bytes.length, cap - 2), ver < 10 ? 8 : 16);
+        for (let i = 0; i < bytes.length && (bits.length + 8) <= cap * 8; i++) pushBits(bytes[i], 8);
+        if (bits.length + 4 <= cap * 8) pushBits(0, 4);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          data.push(b);
+        }
+        let padToggle = true;
+        while (data.length < cap) { data.push(padToggle ? 0xec : 0x11); padToggle = !padToggle; }
+
+        // Split blocks and compute RS
+        const dataBlocks = [], ecBlocks = [];
+        let offset = 0;
+        for (let i = 0; i < b1; i++) {
+          const blk = new Uint8Array(data.slice(offset, offset + d1)); offset += d1;
+          dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen));
+        }
+        for (let i = 0; i < b2; i++) {
+          const blk = new Uint8Array(data.slice(offset, offset + d2)); offset += d2;
+          dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecLen));
+        }
+        const codewords = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) for (const blk of dataBlocks) if (i < blk.length) codewords.push(blk[i]);
+        for (let i = 0; i < ecLen; i++) for (const blk of ecBlocks) codewords.push(blk[i]);
+
+        const size = ver * 4 + 17;
+        const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFn = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFn = (r, c, val) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) { grid[r][c] = val; isFn[r][c] = 1; }
+        };
+        const drawFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setFn(rr, cc, (inOuter && (onBorder || inInner)) ? 1 : 0);
+          }
+        };
+        drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+
+        const ap = ALIGN[ver];
+        for (const r of ap) for (const c of ap) {
+          if (isFn[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            const on = Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0);
+            setFn(r + dr, c + dc, on ? 1 : 0);
+          }
+        }
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFn[6][i]) setFn(6, i, i % 2 === 0 ? 1 : 0);
+          if (!isFn[i][6]) setFn(i, 6, i % 2 === 0 ? 1 : 0);
+        }
+        setFn(size - 8, 8, 1);
+
+        // Reserve format & version areas
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) { isFn[8][i] = 1; isFn[i][8] = 1; }
+          if (i < 8) { isFn[8][size - 1 - i] = 1; isFn[size - 1 - i][8] = 1; }
+        }
+        if (ver >= 7) {
+          const vb = VER_BITS[ver];
+          for (let i = 0; i < 18; i++) {
+            const bit = (vb >> i) & 1;
+            const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+            setFn(r, c, bit); setFn(c, r, bit);
+          }
+        }
+
+        // Place data bits
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        let dir = -1;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const row = dir === -1 ? (size - 1 - step) : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const cc = col - dc;
+              if (!isFn[row][cc]) {
+                let b = 0;
+                if (bitIdx < totalBits) {
+                  b = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                // Mask pattern 0: (row + cc) % 2 === 0
+                if ((row + cc) % 2 === 0) b ^= 1;
+                grid[row][cc] = b;
+              }
+            }
+          }
+          dir = -dir;
+        }
+
+        // Format info for mask 0
+        const fmt = FORMAT_BITS[ecc] ? FORMAT_BITS[ecc][0] : FORMAT_BITS.Q[0];
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> i) & 1;
+          if (i < 6) grid[i][8] = bit;
+          else if (i < 8) grid[i + 1][8] = bit;
+          else grid[size - 15 + i][8] = bit;
+
+          if (i < 8) grid[8][size - 1 - i] = bit;
+          else if (i < 9) grid[8][15 - i] = bit;
+          else grid[8][14 - i] = bit;
+        }
+
+        return { grid, size };
+      }
+
+      function isFinderModule(r, c, size) {
+        return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      }
+
+      return { encode, isFinderModule };
+    })();
+
+    let lastRenderedCanvas = null;
+
+    function buildQRSVG(payload) {
+      const { grid, size } = PureQR.encode(payload, state.ecc);
+      const px = 260;
+      const margin = 16;
+      const cell = (px - margin * 2) / size;
+      const gradId = 'qrGrad';
+      const fillAttr = state.useGradient ? `url(#${gradId})` : state.fgColor;
+      let defs = '';
+      if (state.useGradient) {
+        defs = `<defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${state.fgColor}"/><stop offset="100%" stop-color="${state.gradientColor2}"/></linearGradient></defs>`;
+      }
+      let shapes = `<rect width="${px}" height="${px}" fill="${state.bgColor}" rx="12"/>`;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] !== 1) continue;
+          if (PureQR.isFinderModule(r, c, size)) continue;
+          const x = margin + c * cell;
+          const y = margin + r * cell;
+          if (state.dotStyle === 'dots') {
+            shapes += `<circle cx="${(x + cell/2).toFixed(2)}" cy="${(y + cell/2).toFixed(2)}" r="${(cell*0.44).toFixed(2)}" fill="${fillAttr}"/>`;
+          } else {
+            const rad = state.dotStyle === 'square' ? 0 : state.dotStyle === 'rounded' || state.dotStyle === 'extra-rounded' ? cell * 0.35 : cell * 0.2;
+            shapes += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${(cell + 0.2).toFixed(2)}" height="${(cell + 0.2).toFixed(2)}" rx="${rad.toFixed(2)}" fill="${fillAttr}"/>`;
+          }
+        }
+      }
+      const drawFinderSVG = (r0, c0) => {
+        const x = margin + c0 * cell, y = margin + r0 * cell, w = 7 * cell;
+        const rad = state.cornerStyle === 'dot' ? w * 0.5 : state.cornerStyle === 'extra-rounded' ? cell * 1.8 : 0;
+        const innerRad = state.cornerStyle === 'dot' ? cell * 1.5 : state.cornerStyle === 'extra-rounded' ? cell * 0.8 : 0;
+        shapes += `<rect x="${(x + cell*0.5).toFixed(2)}" y="${(y + cell*0.5).toFixed(2)}" width="${(w - cell).toFixed(2)}" height="${(w - cell).toFixed(2)}" rx="${rad.toFixed(2)}" fill="none" stroke="${state.fgColor}" stroke-width="${cell.toFixed(2)}"/>`;
+        shapes += `<rect x="${(x + 2*cell).toFixed(2)}" y="${(y + 2*cell).toFixed(2)}" width="${(3*cell).toFixed(2)}" height="${(3*cell).toFixed(2)}" rx="${innerRad.toFixed(2)}" fill="${state.fgColor}"/>`;
+      };
+      drawFinderSVG(0, 0); drawFinderSVG(0, size - 7); drawFinderSVG(size - 7, 0);
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">${defs}${shapes}</svg>`;
+    }
+
+    function updateQR() {
+      const payload = getCurrentPayload() || 'https://example.com';
+      const payloadEl = document.getElementById('payload-preview');
+      payloadEl.textContent = payload;
+      payloadEl.title = payload;
+
+      const frameBanner = document.getElementById('qr-frame-banner');
+      const frameBox = document.getElementById('qr-frame-box');
+      frameBox.style.backgroundColor = state.bgColor;
+      if (state.frameText.trim()) {
+        frameBanner.textContent = state.frameText.trim();
+        frameBanner.style.backgroundColor = state.frameColor;
+        frameBanner.classList.remove('hidden');
+      } else {
+        frameBanner.classList.add('hidden');
+      }
+
+      const { grid, size } = PureQR.encode(payload, state.ecc);
+      const px = 260;
+      const dpr = window.devicePixelRatio || 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = px * dpr;
+      canvas.height = px * dpr;
+      canvas.style.width = '232px';
+      canvas.style.height = '232px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = state.bgColor;
+      ctx.fillRect(0, 0, px, px);
+
+      const margin = 16;
+      const cell = (px - margin * 2) / size;
+
+      let fillStyle = state.fgColor;
+      if (state.useGradient) {
+        const grad = ctx.createLinearGradient(0, 0, px, px);
+        grad.addColorStop(0, state.fgColor);
+        grad.addColorStop(1, state.gradientColor2);
+        fillStyle = grad;
+      }
+      ctx.fillStyle = fillStyle;
+
+      const roundRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] !== 1 || PureQR.isFinderModule(r, c, size)) continue;
+          const x = margin + c * cell;
+          const y = margin + r * cell;
+          if (state.dotStyle === 'dots') {
+            ctx.beginPath();
+            ctx.arc(x + cell / 2, y + cell / 2, cell * 0.43, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const rad = state.dotStyle === 'square' ? 0 : (state.dotStyle === 'rounded' || state.dotStyle === 'extra-rounded') ? cell * 0.35 : cell * 0.2;
+            roundRect(x, y, cell + 0.25, cell + 0.25, rad);
+            ctx.fill();
+          }
+        }
+      }
+
+      const drawFinder = (r0, c0) => {
+        const x = margin + c0 * cell, y = margin + r0 * cell, w = 7 * cell;
+        const outerRad = state.cornerStyle === 'dot' ? w * 0.5 : state.cornerStyle === 'extra-rounded' ? cell * 1.8 : 0;
+        const innerRad = state.cornerStyle === 'dot' ? cell * 1.5 : state.cornerStyle === 'extra-rounded' ? cell * 0.8 : 0;
+        ctx.strokeStyle = state.fgColor;
+        ctx.lineWidth = cell;
+        roundRect(x + cell * 0.5, y + cell * 0.5, w - cell, w - cell, outerRad);
+        ctx.stroke();
+        ctx.fillStyle = state.fgColor;
+        roundRect(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, innerRad);
+        ctx.fill();
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      if (state.logoDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          const logoSize = px * 0.22;
+          const lx = (px - logoSize) / 2;
+          const ly = (px - logoSize) / 2;
+          ctx.fillStyle = state.bgColor;
+          roundRect(lx - 5, ly - 5, logoSize + 10, logoSize + 10, 10);
+          ctx.fill();
+          ctx.drawImage(img, lx, ly, logoSize, logoSize);
+        };
+        img.src = state.logoDataUrl;
+      }
+
+      lastRenderedCanvas = canvas;
+      const container = document.getElementById('qr-canvas-container');
+      container.innerHTML = '';
+      container.appendChild(canvas);
+    }
+    function renderTypeDetailsAndArticles() {
+      const type = getActiveType();
+      const info = TYPE_DETAILS[type.id] || {
+        summary: `Create a customized ${type.name} QR code (${type.short.toLowerCase()}) with your brand colors, frame label, and matching center icon.`,
+        bullets: ['Instant live preview', 'Custom colors & logo', 'PNG & SVG downloads']
+      };
+      document.getElementById('detail-type-visual').innerHTML = `<div class="h-12 w-12">${getTypeLogoSvg(type.id)}</div>`;
+      document.getElementById('detail-type-heading').textContent = `${type.name} QR Code`;
+      document.getElementById('detail-type-summary').textContent = info.summary;
+      document.getElementById('detail-type-bullets').innerHTML = info.bullets.map(b => `
+        <div class="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/70">
+          <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-emerald-500"></i>
+          <span>${b}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('articles-grid').innerHTML = ARTICLES_DATA.map(a => `
+        <article class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700">${a.tag}</span>
+              <span class="text-slate-400">${a.readTime}</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold leading-snug text-slate-900">${a.title}</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">${a.summary}</p>
+          </div>
+          <a href="#generator" class="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700">
+            <span>Try in Generator</span>
+            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </a>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectQRType(typeId, shouldScroll = false) {
+      state.activeTypeId = typeId;
+      if (state.autoTypeLogo) {
+        state.logoDataUrl = getTypeLogoDataUrl(typeId);
+      }
+      renderQuickPills();
+      renderAllTypesGrid(document.getElementById('type-search-input').value);
+      renderFormFields();
+      renderDesignControls();
+      renderTypeDetailsAndArticles();
+      updateQR();
+      if (shouldScroll) {
+        document.getElementById('generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderFAQ() {
+      const list = document.getElementById('faq-list');
+      const items = FAQ_DATA[state.faqCat] || [];
+      list.innerHTML = items.map((item, idx) => `
+        <details class="group rounded-2xl border border-slate-200 bg-slate-50/60 px-5 py-4 transition open:bg-white open:shadow-sm" ${idx === 0 ? 'open' : ''}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900">
+            <span>${item.q}</span>
+            <i data-lucide="chevron-down" class="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180"></i>
+          </summary>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-600">${item.a}</p>
+        </details>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderSavedModal() {
+      document.getElementById('saved-count-badge').textContent = state.savedCodes.length;
+      const body = document.getElementById('saved-list-body');
+      if (state.savedCodes.length === 0) {
+        body.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 p-10 text-center">
+            <i data-lucide="qr-code" class="mx-auto h-8 w-8 text-slate-300"></i>
+            <p class="mt-3 text-sm font-semibold text-slate-700">No saved QR codes yet</p>
+            <p class="mt-1 text-xs text-slate-500">Click "Save to My QR Codes" in the studio to keep a copy here.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      body.innerHTML = state.savedCodes.map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">${item.typeName}</span>
+              <span class="text-xs text-slate-400">${item.createdAt}</span>
+            </div>
+            <p class="mt-1.5 truncate font-mono text-xs text-slate-700">${item.payload}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-load-saved="${item.id}" class="rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">Load</button>
+            <button type="button" data-delete-saved="${item.id}" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-red-50 hover:text-red-600">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Global delegated click handlers
+    document.addEventListener('click', (e) => {
+      const typeBtn = e.target.closest('[data-select-type]');
+      if (typeBtn) {
+        const isFromGrid = !!typeBtn.closest('#all-types-grid');
+        selectQRType(typeBtn.dataset.selectType, isFromGrid);
+        return;
+      }
+
+      const panelBtn = e.target.closest('.panel-tab');
+      if (panelBtn) {
+        state.activePanel = panelBtn.dataset.panel;
+        document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('tab-active', b === panelBtn));
+        document.querySelectorAll('.panel-body').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${state.activePanel}`).classList.remove('hidden');
+        return;
+      }
+
+      const dotBtn = e.target.closest('[data-dot-style]');
+      if (dotBtn) {
+        state.dotStyle = dotBtn.dataset.dotStyle;
+        renderDesignControls();
+        updateQR();
+        return;
+      }
+
+      const cornerBtn = e.target.closest('[data-corner-style]');
+      if (cornerBtn) {
+        state.cornerStyle = cornerBtn.dataset.cornerStyle;
+        renderDesignControls();
+        updateQR();
+        return;
+      }
+
+      const fgSwatch = e.target.closest('[data-fg-swatch]');
+      if (fgSwatch) {
+        state.fgColor = fgSwatch.dataset.fgSwatch;
+        document.getElementById('fg-color').value = state.fgColor;
+        document.getElementById('fg-hex').value = state.fgColor;
+        updateQR();
+        return;
+      }
+
+      const bgSwatch = e.target.closest('[data-bg-swatch]');
+      if (bgSwatch) {
+        state.bgColor = bgSwatch.dataset.bgSwatch;
+        document.getElementById('bg-color').value = state.bgColor;
+        document.getElementById('bg-hex').value = state.bgColor;
+        updateQR();
+        return;
+      }
+
+      const frameBtn = e.target.closest('[data-frame-preset]');
+      if (frameBtn) {
+        state.frameText = frameBtn.dataset.framePreset;
+        document.getElementById('frame-text').value = state.frameText;
+        renderDesignControls();
+        updateQR();
+        return;
+      }
+
+      const logoBtn = e.target.closest('[data-logo-preset]');
+      if (logoBtn) {
+        const preset = LOGO_PRESETS.find(l => l.id === logoBtn.dataset.logoPreset);
+        state.autoTypeLogo = false;
+        state.logoDataUrl = preset && preset.svg ? 'data:image/svg+xml;utf8,' + encodeURIComponent(preset.svg) : '';
+        renderDesignControls();
+        updateQR();
+        return;
+      }
+
+      const faqBtn = e.target.closest('.faq-cat-btn');
+      if (faqBtn) {
+        state.faqCat = faqBtn.dataset.faqCat;
+        document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.toggle('tab-active', b === faqBtn));
+        renderFAQ();
+        return;
+      }
+
+      const loadSaved = e.target.closest('[data-load-saved]');
+      if (loadSaved) {
+        const found = state.savedCodes.find(s => String(s.id) === loadSaved.dataset.loadSaved);
+        if (found) {
+          state.activeTypeId = found.typeId;
+          state.formValues[found.typeId] = { ...found.formValues };
+          state.dotStyle = found.dotStyle;
+          state.cornerStyle = found.cornerStyle;
+          state.fgColor = found.fgColor;
+          state.bgColor = found.bgColor;
+          state.frameText = found.frameText;
+          state.frameColor = found.frameColor;
+          document.getElementById('fg-color').value = state.fgColor;
+          document.getElementById('fg-hex').value = state.fgColor;
+          document.getElementById('bg-color').value = state.bgColor;
+          document.getElementById('bg-hex').value = state.bgColor;
+          document.getElementById('frame-text').value = state.frameText;
+          document.getElementById('saved-modal').classList.add('hidden');
+          document.getElementById('saved-modal').classList.remove('flex');
+          renderQuickPills();
+          renderAllTypesGrid();
+          renderFormFields();
+          renderDesignControls();
+          updateQR();
+          showToast('Saved QR code loaded');
+        }
+        return;
+      }
+
+      const delSaved = e.target.closest('[data-delete-saved]');
+      if (delSaved) {
+        state.savedCodes = state.savedCodes.filter(s => String(s.id) !== delSaved.dataset.deleteSaved);
+        renderSavedModal();
+        showToast('Removed from saved');
+      }
+    });
+
+    // Direct input listeners
+    document.getElementById('fg-color').addEventListener('input', (e) => {
+      state.fgColor = e.target.value;
+      document.getElementById('fg-hex').value = state.fgColor;
+      updateQR();
+    });
+    document.getElementById('fg-hex').addEventListener('input', (e) => {
+      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+        state.fgColor = e.target.value;
+        document.getElementById('fg-color').value = state.fgColor;
+        updateQR();
+      }
+    });
+    document.getElementById('bg-color').addEventListener('input', (e) => {
+      state.bgColor = e.target.value;
+      document.getElementById('bg-hex').value = state.bgColor;
+      updateQR();
+    });
+    document.getElementById('bg-hex').addEventListener('input', (e) => {
+      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+        state.bgColor = e.target.value;
+        document.getElementById('bg-color').value = state.bgColor;
+        updateQR();
+      }
+    });
+    document.getElementById('gradient-toggle').addEventListener('change', (e) => {
+      state.useGradient = e.target.checked;
+      updateQR();
+    });
+    document.getElementById('gradient-color-2').addEventListener('input', (e) => {
+      state.gradientColor2 = e.target.value;
+      updateQR();
+    });
+    document.getElementById('frame-text').addEventListener('input', (e) => {
+      state.frameText = e.target.value;
+      updateQR();
+    });
+    document.getElementById('frame-color').addEventListener('input', (e) => {
+      state.frameColor = e.target.value;
+      document.getElementById('frame-color-label').textContent = state.frameColor;
+      updateQR();
+    });
+    document.getElementById('ecc-select').addEventListener('change', (e) => {
+      state.ecc = e.target.value;
+      updateQR();
+    });
+    document.getElementById('logo-upload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.autoTypeLogo = false;
+        state.logoDataUrl = reader.result;
+        updateQR();
+        showToast('Custom logo applied');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('match-type-logo-btn').addEventListener('click', () => {
+      state.autoTypeLogo = true;
+      state.logoDataUrl = getTypeLogoDataUrl(state.activeTypeId);
+      renderDesignControls();
+      updateQR();
+      showToast(`Matched ${getActiveType().name} logo`);
+    });
+    document.getElementById('clear-logo-btn').addEventListener('click', () => {
+      state.autoTypeLogo = false;
+      state.logoDataUrl = '';
+      document.getElementById('logo-upload').value = '';
+      renderDesignControls();
+      updateQR();
+    });
+    document.getElementById('type-search-input').addEventListener('input', (e) => {
+      renderAllTypesGrid(e.target.value);
+    });
+    document.getElementById('reset-design-btn').addEventListener('click', () => {
+      state.dotStyle = 'rounded';
+      state.cornerStyle = 'extra-rounded';
+      state.fgColor = '#0f172a';
+      state.bgColor = '#ffffff';
+      state.useGradient = false;
+      state.frameText = '';
+      state.logoDataUrl = '';
+      state.ecc = 'Q';
+      document.getElementById('fg-color').value = state.fgColor;
+      document.getElementById('fg-hex').value = state.fgColor;
+      document.getElementById('bg-color').value = state.bgColor;
+      document.getElementById('bg-hex').value = state.bgColor;
+      document.getElementById('gradient-toggle').checked = false;
+      document.getElementById('frame-text').value = '';
+      renderDesignControls();
+      updateQR();
+      showToast('Design reset to defaults');
+    });
+
+    document.getElementById('download-png-btn').addEventListener('click', () => {
+      if (!lastRenderedCanvas) return;
+      const a = document.createElement('a');
+      a.download = `linktoqr-${state.activeTypeId}.png`;
+      a.href = lastRenderedCanvas.toDataURL('image/png');
+      a.click();
+      showToast('Downloading PNG...');
+    });
+    document.getElementById('download-svg-btn').addEventListener('click', () => {
+      const svgStr = buildQRSVG(getCurrentPayload() || 'https://example.com');
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `linktoqr-${state.activeTypeId}.svg`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloading SVG...');
+    });
+    document.getElementById('copy-payload-btn').addEventListener('click', () => {
+      const text = getCurrentPayload();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied encoded data')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied encoded data'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('save-qr-btn').addEventListener('click', () => {
+      const type = getActiveType();
+      state.savedCodes.unshift({
+        id: Date.now(),
+        typeId: type.id,
+        typeName: type.name,
+        formValues: { ...state.formValues[type.id] },
+        payload: getCurrentPayload(),
+        dotStyle: state.dotStyle,
+        cornerStyle: state.cornerStyle,
+        fgColor: state.fgColor,
+        bgColor: state.bgColor,
+        frameText: state.frameText,
+        frameColor: state.frameColor,
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      renderSavedModal();
+      showToast(`Saved ${type.name} QR code`);
+    });
+
+    document.getElementById('open-saved-btn').addEventListener('click', () => {
+      renderSavedModal();
+      document.getElementById('saved-modal').classList.remove('hidden');
+      document.getElementById('saved-modal').classList.add('flex');
+    });
+    document.getElementById('close-saved-btn').addEventListener('click', () => {
+      document.getElementById('saved-modal').classList.add('hidden');
+      document.getElementById('saved-modal').classList.remove('flex');
+    });
+    document.getElementById('saved-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'saved-modal') {
+        e.target.classList.add('hidden');
+        e.target.classList.remove('flex');
+      }
+    });
+
+    // Initial boot
+    renderQuickPills();
+    renderAllTypesGrid();
+    renderFormFields();
+    renderDesignControls();
+    renderTypeDetailsAndArticles();
+    renderFAQ();
+    renderSavedModal();
+    updateQR();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
