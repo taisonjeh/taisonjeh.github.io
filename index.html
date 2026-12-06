@@ -55,7 +55,7 @@
       border-color: #2563eb;
       background-color: #eff6ff;
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
-    }
+    } .svg-fit svg { width: 100%; height: 100%; display: block; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -995,7 +995,7 @@
           class="flex flex-col items-center justify-center gap-1 rounded-xl border p-2 text-[11px] font-semibold transition ${
             (l.id === 'none' && !state.logoDataUrl) ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
           }">
-          ${l.svg ? `<div class="h-6 w-6">${l.svg}</div>` : `<i data-lucide="ban" class="h-5 w-5 text-slate-400"></i>`}
+          ${l.svg ? `<div class="svg-fit h-6 w-6">${l.svg}</div>` : `<i data-lucide="ban" class="h-5 w-5 text-slate-400"></i>`}
           <span>${l.label}</span>
         </button>
       `).join('');
@@ -1344,7 +1344,7 @@
         summary: `Create a customized ${type.name} QR code (${type.short.toLowerCase()}) with your brand colors, frame label, and matching center icon.`,
         bullets: ['Instant live preview', 'Custom colors & logo', 'PNG & SVG downloads']
       };
-      document.getElementById('detail-type-visual').innerHTML = `<div class="h-12 w-12">${getTypeLogoSvg(type.id)}</div>`;
+      document.getElementById('detail-type-visual').innerHTML = `<div class="svg-fit h-12 w-12">${getTypeLogoSvg(type.id)}</div>`;
       document.getElementById('detail-type-heading').textContent = `${type.name} QR Code`;
       document.getElementById('detail-type-summary').textContent = info.summary;
       document.getElementById('detail-type-bullets').innerHTML = info.bullets.map(b => `
